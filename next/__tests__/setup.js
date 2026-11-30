@@ -24,6 +24,7 @@ vi.mock("next-i18next", () => ({
 }))
 
 beforeEach(() => {
+  if (typeof window === "undefined") return
   window.gtag = vi.fn()
   window.dataLayer = []
 })

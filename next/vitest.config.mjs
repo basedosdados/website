@@ -8,7 +8,7 @@ export default defineConfig({
     jsx: "automatic",
   },
   test: {
-    environment: "jsdom",
+    environment: "node",
     globals: true,
     setupFiles: ["./__tests__/setup.js"],
     include: ["__tests__/**/*.test.js"],

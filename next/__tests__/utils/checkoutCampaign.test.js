@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import cookies from "js-cookie"
 import {
   parseCheckoutCampaignQuery,

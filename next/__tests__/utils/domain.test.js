@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { getDomain, isBasedosdadosDomain, getDiscordUrl, isUtmQueryParam, hasNonUtmQueryParams } from "../../utils"
 
 afterEach(() => {
