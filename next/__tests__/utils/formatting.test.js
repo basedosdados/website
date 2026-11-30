@@ -75,11 +75,7 @@ describe("cleanGraphQLResponse", () => {
     ).toEqual({ id: "1", owner: { email: "a@b.c" } })
   })
 
-  // Registra o comportamento atual, não o ideal: removeEmpty aplica Object.fromEntries
-  // também em arrays, então as listas viram { 0: …, 1: … }. TablePage, RawDataSourcesPage,
-  // ObservationLevelTable e DataInformationQuery já dependem desse formato. Se isso passar
-  // a devolver array, revisar esses consumidores junto (ver plano de testes, seção 3.1).
-  it("achata edges/node num objeto indexado", () => {
+  it("achata edges/node num objeto indexado, formato de que as páginas já dependem", () => {
     const input = {
       __typename: "Query",
       dataset: {
