@@ -14,7 +14,13 @@ export default defineConfig({
     include: ["__tests__/**/*.test.js"],
     coverage: {
       provider: "v8",
-      include: ["utils.js", "utils/**/*.js", "lib/**/*.js", "pages/api/**/*.js"],
+      include: [
+        "utils.js",
+        "utils/**/*.js",
+        "lib/**/*.js",
+        "constants/stripePlans.js",
+        "pages/api/**/*.js",
+      ],
       reporter: ["text", "html"],
     },
   },
