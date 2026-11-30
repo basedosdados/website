@@ -5,6 +5,11 @@ export function createMocks({ query = {}, cookies = {}, headers = {}, body, meth
   const res = {
     statusCode: undefined,
     body: undefined,
+    headers: {},
+    setHeader: vi.fn((name, value) => {
+      res.headers[name] = value
+      return res
+    }),
     status: vi.fn((code) => {
       res.statusCode = code
       return res
