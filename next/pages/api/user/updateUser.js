@@ -20,8 +20,8 @@ async function updateUser({
       },
       data: {
         query: `
-        mutation CreateUpdateAccount($phone: String) {
-          CreateUpdateAccount(input: { id: "${id}", phone: $phone }) {
+        mutation CreateUpdateAccount($id: ID!, $phone: String) {
+          CreateUpdateAccount(input: { id: $id, phone: $phone }) {
             errors {
               field
               messages
@@ -29,6 +29,7 @@ async function updateUser({
           }
         }`,
         variables: {
+          id: String(id),
           phone: phone === "" ? null : phone
         }
       }

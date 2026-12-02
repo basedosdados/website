@@ -9,15 +9,16 @@ async function getAuthToken(email, password) {
       method: "POST",
       data: {
         query: `
-        mutation {
-          authToken (input: { email: "${email}", password: "${password}" }) {
+        mutation AuthToken($email: String!, $password: String!) {
+          authToken (input: { email: $email, password: $password }) {
             user {
               email
               id
             }
             token
           }
-        }`
+        }`,
+        variables: { email, password }
       }
     });
     return res.data;
@@ -37,8 +38,8 @@ async function getUserData(id, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${id}"){
+          query GetUser($id: ID!) {
+            allAccount (id: $id) {
               edges {
                 node {
                   id
@@ -88,7 +89,8 @@ async function getUserData(id, token) {
               }
             }
           }
-        `
+        `,
+        variables: { id }
       }
     });
     return res.data;

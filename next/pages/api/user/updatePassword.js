@@ -16,16 +16,12 @@ async function updatePassword({
       },
       data: {
         query: `
-        mutation {
-          CreateUpdateAccount (input:
-            {
-              id: "${id}"
-              password: "${password}"
-            }  
-          ) {
+        mutation UpdatePassword($id: ID!, $password: String!) {
+          CreateUpdateAccount (input: { id: $id, password: $password }) {
             clientMutationId
           }
-        }`
+        }`,
+        variables: { id, password }
       }
     })
     const data = res.data

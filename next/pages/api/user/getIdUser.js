@@ -6,7 +6,13 @@ async function getIdUser(email) {
   const token = await axios({
     url: API_URL,
     method: "POST",
-    data: { query: ` mutation { authToken (input: { email: "${process.env.BACKEND_AUTH_EMAIL.trim()}", password: "${process.env.BACKEND_AUTH_PASSWORD.trim()}" }) { token } }` }
+    data: {
+      query: `mutation AuthToken($email: String!, $password: String!) { authToken (input: { email: $email, password: $password }) { token } }`,
+      variables: {
+        email: process.env.BACKEND_AUTH_EMAIL.trim(),
+        password: process.env.BACKEND_AUTH_PASSWORD.trim()
+      }
+    }
   })
 
   if(token?.data.errors) return ({status: "err_get_0", errors: token.data.errors[0].message})
@@ -20,7 +26,8 @@ async function getIdUser(email) {
         Authorization: `Bearer ${token.data.data.authToken.token}`
       },
       data: {
-        query: `query { allAccount (email: "${email}") {edges{node{ id, isActive }}} }`
+        query: `query GetIdUser($email: String!) { allAccount (email: $email) {edges{node{ id, isActive }}} }`,
+        variables: { email }
       }
     })
     if(res?.data?.errors) return {status: "err_get_2", errors: res.data.errors[0].message}

@@ -28,8 +28,8 @@ export default async function handler(req, res) {
       'operations',
       JSON.stringify({
         query: `
-    mutation ($file: Upload!) {
-      CreateUpdateAccount(input: {id: ${id} , picture: $file}) {
+    mutation ($id: ID!, $file: Upload!) {
+      CreateUpdateAccount(input: {id: $id, picture: $file}) {
         account {
           email
         }
@@ -37,6 +37,7 @@ export default async function handler(req, res) {
     }
     `,
         variables: {
+          id: String(id),
           file: null,
         },
       })

@@ -12,13 +12,14 @@ async function changeUserGcpEmail(email, token) {
       },
       data: {
         query: `
-          mutation {
-            changeUserGcpEmail (email: "${email}"){
+          mutation ChangeUserGcpEmail($email: String!) {
+            changeUserGcpEmail (email: $email) {
               ok
               errors
             }
           }
-        `
+        `,
+        variables: { email }
       }
     })
     const data = res.data?.data?.changeUserGcpEmail

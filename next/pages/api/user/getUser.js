@@ -12,8 +12,8 @@ async function getUser(id, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${id}"){
+          query GetUser($id: ID!) {
+            allAccount (id: $id) {
               edges {
                 node {
                   id
@@ -63,7 +63,8 @@ async function getUser(id, token) {
               }
             }
           }
-        `
+        `,
+        variables: { id }
       }
     })
     const data = res.data

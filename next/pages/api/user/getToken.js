@@ -10,15 +10,16 @@ async function getToken(email, password) {
       method: "POST",
       data: {
         query: `
-        mutation {
-          authToken (input: { email: "${email}", password: "${password}" }) {
+        mutation AuthToken($email: String!, $password: String!) {
+          authToken (input: { email: $email, password: $password }) {
             user {
               email
               id
             }
             token
           }
-        }`
+        }`,
+        variables: { email, password }
       }
     })
     const data = res.data

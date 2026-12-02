@@ -22,26 +22,26 @@ async function updateProfile({
       },
       data: {
         query: `
-        mutation {
-          CreateUpdateAccount (input:
-            {
-              id: "${id}"
-              firstName: "${firstName}"
-              lastName: "${lastName}"
-              isEmailVisible: ${isEmailVisible}
-              website: "${website}"
-              github: "${github}"
-              twitter: "${twitter}"
-              linkedin: "${linkedin}"
-            }  
-          )
-          {
+        mutation UpdateProfile($input: CreateUpdateAccountInput!) {
+          CreateUpdateAccount (input: $input) {
             errors {
               field,
               messages
             }
           }
-        }`
+        }`,
+        variables: {
+          input: {
+            id,
+            firstName,
+            lastName,
+            isEmailVisible: isEmailVisible === true || isEmailVisible === "true",
+            website,
+            github,
+            twitter,
+            linkedin
+          }
+        }
       }
     })
 

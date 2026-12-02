@@ -24,7 +24,7 @@ describe("GET /api/user/updateUser", () => {
     expect(res.body).toEqual({ errors: [] })
     const call = axios.mock.calls[0][0]
     expect(call.headers).toEqual({ Authorization: "Bearer tok" })
-    expect(call.data.variables).toEqual({ phone: "+5521999999999" })
+    expect(call.data.variables).toEqual({ id: "10", phone: "+5521999999999" })
   })
 
   it("sem q, manda phone null para limpar o telefone", async () => {
@@ -33,7 +33,7 @@ describe("GET /api/user/updateUser", () => {
 
     await handler(req, res)
 
-    expect(axios.mock.calls[0][0].data.variables).toEqual({ phone: null })
+    expect(axios.mock.calls[0][0].data.variables).toEqual({ id: "10", phone: null })
   })
 
   it.each(["abc", '10" ) {', ""])("recusa id não numérico (%s) sem chamar o backend", async (id) => {

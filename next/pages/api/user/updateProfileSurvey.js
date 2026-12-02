@@ -13,50 +13,27 @@ async function updateProfileSurvey({
   availableForResearch
 }, token, skip
 ) {
-  const query = skip === "true" ?
-    `
-      mutation {
-        CreateUpdateAccount (input:
-          {
-            id: "${id}"
-            availableForResearch: "NO"
-            workArea: null
-            workRole: null
-            workSize: null
-            workDataTool: "NONE"
-            workGoal: null
-            discoveryMethod: null
-          }  
-        )
-        {
-          errors {
-            field,
-            messages
-          }
-        }
-    }`
-  :
-    `
-      mutation {
-        CreateUpdateAccount (input:
-          {
-            id: "${id}"
-            workArea: "${workArea}"
-            workRole: "${workRole}"
-            workSize: "${workSize}"
-            workDataTool: "${workDataTool}"
-            workGoal: "${workGoal}"
-            discoveryMethod: "${discoveryMethod}"
-            availableForResearch: "${availableForResearch}"
-          }  
-        )
-        {
-          errors {
-            field,
-            messages
-          }
-        }
-    }`
+  const input = skip === "true"
+    ? {
+        id,
+        availableForResearch: "NO",
+        workArea: null,
+        workRole: null,
+        workSize: null,
+        workDataTool: "NONE",
+        workGoal: null,
+        discoveryMethod: null
+      }
+    : {
+        id,
+        workArea,
+        workRole,
+        workSize,
+        workDataTool,
+        workGoal,
+        discoveryMethod,
+        availableForResearch
+      }
 
   try {
     const res = await axios({
@@ -66,7 +43,16 @@ async function updateProfileSurvey({
         Authorization: `Bearer ${token}`
       },
       data: {
-        query: query
+        query: `
+          mutation UpdateProfileSurvey($input: CreateUpdateAccountInput!) {
+            CreateUpdateAccount (input: $input) {
+              errors {
+                field,
+                messages
+              }
+            }
+          }`,
+        variables: { input }
       }
     })
 
@@ -96,8 +82,7 @@ export default async function handler(req, res) {
 
   const result = await updateProfileSurvey(object, token, s)
 
-  if(result === null) return res.status(500).json({errors: "err"})
-  if(result.errors.length > 0) return res.status(500).json({errors: result.errors})
-  if(result === "err") return res.status(500).json({errors: "err"})
+  if(!result || result === "err") return res.status(500).json({errors: "err"})
+  if(result.errors?.length > 0) return res.status(500).json({errors: result.errors})
   res.status(200).json(result)
 }

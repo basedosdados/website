@@ -12,8 +12,8 @@ async function getAlreadySubscribed(id, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${id}"){
+          query GetAlreadySubscribed($id: ID!) {
+            allAccount (id: $id) {
               edges {
                 node {
                   id
@@ -42,7 +42,8 @@ async function getAlreadySubscribed(id, token) {
               }
             }
           }
-        `
+        `,
+        variables: { id }
       }
     })
     const data = res.data
