@@ -22,8 +22,8 @@ async function addMemberInSubscriptionServiceAccount(idAdmin, email, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${idAdmin}") {
+          query GetAdminSubscriptions($id: ID!) {
+            allAccount (id: $id) {
               edges {
                 node {
                   internalSubscription (isActive: true, first: 20) {
@@ -38,7 +38,8 @@ async function addMemberInSubscriptionServiceAccount(idAdmin, email, token) {
               }
             }
           }
-        `
+        `,
+        variables: { id: idAdmin }
       }
     })
     const subscriptions = res?.data?.data?.allAccount?.edges?.[0]?.node?.internalSubscription?.edges?.map((edge) => edge?.node) || []
@@ -57,13 +58,14 @@ async function addMemberInSubscriptionServiceAccount(idAdmin, email, token) {
       },
       data: {
         query: `
-          mutation {
-            addStripeSubscriptionServiceAccount(email: "${email}", subscriptionId: "${subscriptionId}") {
+          mutation AddStripeSubscriptionServiceAccount($email: String!, $subscriptionId: ID!) {
+            addStripeSubscriptionServiceAccount(email: $email, subscriptionId: $subscriptionId) {
               ok
               errors
             }
           }
-        `
+        `,
+        variables: { email, subscriptionId }
       }
     })
     return res.data?.data?.addStripeSubscriptionServiceAccount

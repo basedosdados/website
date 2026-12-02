@@ -12,8 +12,8 @@ async function getMembers(id, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${id}") {
+          query GetMembers($id: ID!) {
+            allAccount (id: $id) {
               edges {
                 node {
                   subscriptionSet (isActive: true) {
@@ -65,7 +65,8 @@ async function getMembers(id, token) {
               }
             }
           }
-        `
+        `,
+        variables: { id }
       }
     })
     const data = res.data
