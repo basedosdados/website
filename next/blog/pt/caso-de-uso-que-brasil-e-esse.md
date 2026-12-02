@@ -1,5 +1,5 @@
 ---
-title: "Caso de uso: o projeto Que Brasil é esse?"
+title: "Caso de uso: Projeto Que Brasil é esse?"
 description: Conheça o projeto de Miguel Nunes Ferreira que usa LLMs e os dados da BD para transformar perguntas em linguagem natural em consultas SQL
 date:
   created: '2026-12-02'
