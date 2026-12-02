@@ -2,7 +2,7 @@ import { serialize } from "cookie";
 
 export default function handler(req, res) {
   const permission = JSON.stringify({
-    hasSudo: atob(req.query.p),
+    isAdmin: atob(req.query.p) === "true",
     email: atob(req.query.q)
   })
 
