@@ -181,7 +181,9 @@ Here, we filter by the partitioned columns `year` and `state_code`. As a result,
 
 ### **When should a table be partitioned?**
 
-The first question that arises when dealing with partitioning is: _from which number of lines a table should be partitioned?_ The documentation of [GCP ](https://cloud.google.com/bigquery/docs/partitioned-tables?hl=pt-br) does not define a quantity _x_ or _y_  of lines that should be partitioned. The ideal is that tables are partitioned, with few exceptions. For example, tables with less than 10,000 lines, which will no longer receive data ingestion, do not have high storage and processing costs and, therefore, there is no need to be partitioned.
+Partition a table when its partitions have, on average, at least 10 GB, as recommended by the [BigQuery documentation](https://cloud.google.com/bigquery/docs/partitioned-tables). Below that, the table should not be partitioned: many small partitions increase the table's metadata and make queries slower. In that case, use [clustering](https://cloud.google.com/bigquery/docs/clustered-tables), which pays off from 64 MB.
+
+Exception: a table with more than 10 GB in total, updated by replacing whole partitions (`insert_overwrite`), can have smaller partitions. In it, the partition follows the period that each update replaces (for example, the year).
 
 ### **How to partition a table?**
 

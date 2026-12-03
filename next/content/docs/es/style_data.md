@@ -212,7 +212,9 @@ Aquí, filtramos por las columnas particionadas `ano` y `sigla_uf`. De esta form
 
 ### **¿Cuándo particionar una tabla?**
 
-La primera pregunta que surge cuando se trata de particionamiento es: _¿a partir de qué cantidad de filas una tabla debe ser particionada?_ La documentación de [GCP](https://cloud.google.com/bigquery/docs/partitioned-tables?hl=es) no define una cantidad _x_ o _y_ de filas que debe ser particionada. Lo ideal es que las tablas sean particionadas, con pocas excepciones. Por ejemplo, tablas con menos de 10.000 filas, que no recibirán más ingestión de datos, no tienen un costo de almacenamiento y procesamiento altos y, por lo tanto, no hay necesidad de ser particionadas.
+Particione una tabla cuando sus particiones tengan, en promedio, al menos 10 GB, como recomienda la [documentación de BigQuery](https://cloud.google.com/bigquery/docs/partitioned-tables?hl=es). Por debajo de eso, la tabla no debe ser particionada: muchas particiones pequeñas aumentan los metadatos de la tabla y hacen más lentas las consultas. En ese caso, use la [agrupación en clústeres](https://cloud.google.com/bigquery/docs/clustered-tables?hl=es), que compensa a partir de 64 MB.
+
+Excepción: una tabla con más de 10 GB en total, actualizada mediante el reemplazo de particiones enteras (`insert_overwrite`), puede tener particiones más pequeñas. En ella, la partición sigue el período que cada actualización reemplaza (por ejemplo, el año).
 
 ### **¿Cómo particionar una tabla?**
 
