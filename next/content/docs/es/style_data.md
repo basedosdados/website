@@ -60,7 +60,7 @@ Nombrar tablas es algo menos estructurado y, por eso, requiere sentido común. P
 
 ## Formatos de tablas
 
-Las tablas deben, en la medida de lo posible, estar en formato `long`, en lugar de `wide`.
+La prioridad es mantener la tabla en el formato de la fuente original. Pasar de `wide` a `long` es una excepción, usada solo cuando simplifica mucho el uso de la tabla. Ejemplo: una tabla con una columna para cada año se convierte en una tabla con las columnas `ano` (año) y `valor`.
 
 ## Nomenclatura de variables
 

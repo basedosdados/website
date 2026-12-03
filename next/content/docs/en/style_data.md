@@ -60,7 +60,7 @@ Naming tables is less structured and therefore requires good judgment. But we ha
 
 ## Table formats
 
-Tables should, whenever possible, be in `long` format, rather than `wide`.
+The priority is to keep the table in the format of the original source. Converting from `wide` to `long` is an exception, used only when it greatly simplifies the use of the table. Example: a table with one column per year becomes a table with the columns `ano` (year) and `valor` (value).
 
 ## Variable naming
 

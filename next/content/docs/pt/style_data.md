@@ -76,7 +76,7 @@ Nomear tabelas é algo menos estruturado e, por isso, requer bom senso. Mas temo
 
 ## Formatos de tabelas
 
-Tabelas devem, na medida do possível, estar no formato `long`, ao invés de `wide`.
+A prioridade é manter a tabela no formato da fonte original. A passagem de `wide` para `long` é exceção, usada só quando simplifica muito o uso da tabela. Exemplo: uma tabela com uma coluna para cada ano vira uma tabela com as colunas `ano` e `valor`.
 
 ## Nomeação de variáveis
 
