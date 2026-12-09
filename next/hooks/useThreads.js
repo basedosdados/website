@@ -1,11 +1,7 @@
 import axios from 'axios';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import useChatbotAuth from './useChatbotAuth';
-
-function isAuthFailure(error) {
-  const status = error?.response?.status;
-  return status === 401 || status === 403;
-}
+import { isAuthFailure } from '../lib/chatbot/messages';
 
 export default function useThreads() {
   const { getAccessToken, invalidateSessionCache } = useChatbotAuth();

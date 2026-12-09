@@ -38,6 +38,7 @@ export default async function handler(req, res) {
   const { slug, locale = 'pt' } = req.query;
   const result = await getArea(slug, locale);
 
+  if(!result) return res.status(500).json({error: "err", success: false})
   if(result.errors) return res.status(500).json({error: result.errors, success: false})
   if(result === "err") return res.status(500).json({error: "err", success: false})
 

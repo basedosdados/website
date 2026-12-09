@@ -71,7 +71,7 @@ async function getAllPeople(locale = 'pt') {
     const data = res?.data?.data?.allAccount?.edges
     return data
   } catch (error) {
-    console.error(error.response.data)
+    console.error(error?.response?.data || error)
   }
 }
 
@@ -82,6 +82,7 @@ export default async function handler(req, res) {
   if(result?.status === "err_getTeam_0") return res.status(500).json({errors: result.errors})
   if(result?.status === "err_getTeam_1") return res.status(500).json({errors: "Erro na geração do token"})
   if(result?.status === "err_getTeam_2") return res.status(500).json({errors: result.errors})
+  if(!result) return res.status(500).json({errors: "err"})
 
   res.status(200).json(result)
 }
