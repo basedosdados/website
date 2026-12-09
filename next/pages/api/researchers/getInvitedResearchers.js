@@ -1,5 +1,5 @@
 import axios from "axios";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -7,7 +7,7 @@ const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 const HIDDEN_STATUSES = ["under_review", "excluded"]
 
 export async function getInvitedResearchers(locale = 'pt') {
-  const Locale = capitalize(locale)
+  const Locale = localeSuffix(locale)
   const res = await axios({
     url: API_URL,
     method: "POST",

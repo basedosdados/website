@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdDigits } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -12,14 +13,15 @@ async function TableUpadateNotification(user, tableId, token) {
       },
       data: {
         query: `
-        mutation {
-          TableUpadateNotification(tableId: "${tableId}", userId: ${user}){
+        mutation TableUpadateNotification($tableId: String!, $userId: Int!) {
+          TableUpadateNotification(tableId: $tableId, userId: $userId){
             tableUpdateSubscription {
               id
             }
           }
         }
-        `
+        `,
+        variables: { tableId, userId: Number(accountIdDigits(user)) }
       }
     })
     const data = res?.data?.data?.TableUpadateNotification?.tableUpdateSubscription
@@ -40,14 +42,15 @@ async function DeactivateTableUpadateNotification(user, tableId, token) {
       },
       data: {
         query: `
-        mutation {
-          DeactivateTableUpadateNotification(tableId: "${tableId}", userId: ${user}){
+        mutation DeactivateTableUpadateNotification($tableId: String!, $userId: Int!) {
+          DeactivateTableUpadateNotification(tableId: $tableId, userId: $userId){
             tableUpdateSubscription {
               id
             }
           }
         }
-        `
+        `,
+        variables: { tableId, userId: Number(accountIdDigits(user)) }
       }
     })
     const data = res?.data?.data?.DeactivateTableUpadateNotification?.tableUpdateSubscription

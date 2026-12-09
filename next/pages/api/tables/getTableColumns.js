@@ -23,8 +23,8 @@ async function getLocalizedColumns(id) {
     method: "POST",
     data: {
       query: `
-      query {
-        allColumn(table_Id: "${id}", first: 1000) {
+      query GetLocalizedColumns($id: ID!) {
+        allColumn(table_Id: $id, first: 1000) {
           edges {
             node {
               _id
@@ -40,6 +40,7 @@ async function getLocalizedColumns(id) {
         }
       }
       `,
+      variables: { id },
     },
   });
   return res?.data?.data?.allColumn?.edges?.map((edge) => edge.node) || [];

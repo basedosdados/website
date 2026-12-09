@@ -9,11 +9,15 @@ export default async function getBigTableQuery(id, columns, includeTranslation) 
       method: "POST",
       data: {
         query: `
-          query {
-            getTableOneBigTableQuery (tableId: "${id}", columns: [${columns.map(item => `"${item}"`).join(", ")}], includeTableTranslation: ${includeTranslation})
+          query GetTableOneBigTableQuery($tableId: UUID!, $columns: [String], $includeTableTranslation: Boolean) {
+            getTableOneBigTableQuery (tableId: $tableId, columns: $columns, includeTableTranslation: $includeTableTranslation)
           }
         `,
-        variables: null
+        variables: {
+          tableId: id,
+          columns,
+          includeTableTranslation: includeTranslation === true || includeTranslation === "true"
+        }
       }
     })
     const data = res.data.data.getTableOneBigTableQuery
