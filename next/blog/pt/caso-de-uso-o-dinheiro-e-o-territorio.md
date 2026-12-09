@@ -1,6 +1,6 @@
 ---
 title: "Caso de uso: Projeto O dinheiro e o Território"
-description: Conheça o projeto de Vinícius Buriti que cruza os dados do Sicor e do CAR para mostrar onde o crédito rural chega no território
+description: Conheça o projeto de Vinícius Buri que cruza os dados do Sicor e do CAR para mostrar onde o crédito rural chega no território
 date:
   created: '2026-12-09'
 authors:
@@ -13,7 +13,7 @@ medium_slug:
 published: true
 ---
 
-Para onde vai o crédito rural público do Brasil? Foi essa a pergunta que guiou o **O dinheiro e o Território**, projeto de Vinícius Buriti que cruza os dados do Sistema de Operações do Crédito Rural e do Proagro (Sicor), do Banco Central, com os do Cadastro Ambiental Rural (CAR) para mostrar onde o crédito chega de fato.
+Para onde vai o crédito rural público do Brasil? Foi essa a pergunta que guiou o **O dinheiro e o Território**, projeto de Vinícius Buri que cruza os dados do Sistema de Operações do Crédito Rural e do Proagro (Sicor), do Banco Central, com os do Cadastro Ambiental Rural (CAR) para mostrar onde o crédito chega de fato.
 
 Vinícius é de Salvador (BA) e trabalha na interseção entre ciência e engenharia de dados, explorando dados públicos com o apoio de inteligência artificial em todas as etapas. Conversamos com ele sobre como o projeto nasceu, o que ele revela e o que vem pela frente.
 
