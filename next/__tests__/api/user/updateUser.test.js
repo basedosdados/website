@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 describe("GET /api/user/updateUser", () => {
-  it("atualiza o telefone, mandando ele em variables", async () => {
+  it("escreve o id na mutation e manda o telefone em variables", async () => {
     axios.mockResolvedValue(gqlResponse({ CreateUpdateAccount: { errors: [] } }))
     const { req, res } = createMocks({ query: { p: b64("10"), q: b64("+5521999999999") }, cookies: { token: "tok" } })
 
@@ -24,7 +24,8 @@ describe("GET /api/user/updateUser", () => {
     expect(res.body).toEqual({ errors: [] })
     const call = axios.mock.calls[0][0]
     expect(call.headers).toEqual({ Authorization: "Bearer tok" })
-    expect(call.data.variables).toEqual({ id: "10", phone: "+5521999999999" })
+    expect(call.data.query).toContain('input: { id: "10", phone: $phone }')
+    expect(call.data.variables).toEqual({ phone: "+5521999999999" })
   })
 
   it("sem q, manda phone null para limpar o telefone", async () => {
@@ -33,7 +34,7 @@ describe("GET /api/user/updateUser", () => {
 
     await handler(req, res)
 
-    expect(axios.mock.calls[0][0].data.variables).toEqual({ id: "10", phone: null })
+    expect(axios.mock.calls[0][0].data.variables).toEqual({ phone: null })
   })
 
   it.each(["abc", '10" ) {', ""])("recusa id não numérico (%s) sem chamar o backend", async (id) => {

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import FormData from 'form-data'
 import { getAuthorizationHeader } from '../../../lib/authCookie'
+import { accountIdDigits } from '../../../lib/accountId'
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -28,8 +29,8 @@ export default async function handler(req, res) {
       'operations',
       JSON.stringify({
         query: `
-    mutation ($id: ID!, $file: Upload!) {
-      CreateUpdateAccount(input: {id: $id, picture: $file}) {
+    mutation ($file: Upload!) {
+      CreateUpdateAccount(input: {id: ${accountIdDigits(id)}, picture: $file}) {
         account {
           email
         }
@@ -37,7 +38,6 @@ export default async function handler(req, res) {
     }
     `,
         variables: {
-          id: String(id),
           file: null,
         },
       })

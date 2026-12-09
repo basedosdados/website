@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -12,8 +13,8 @@ async function getMembers(id, token) {
       },
       data: {
         query: `
-          query GetMembers($id: ID!) {
-            allAccount (id: $id) {
+          query GetMembers {
+            allAccount (id: ${accountIdLiteral(id)}) {
               edges {
                 node {
                   subscriptionSet (isActive: true) {
@@ -65,8 +66,7 @@ async function getMembers(id, token) {
               }
             }
           }
-        `,
-        variables: { id }
+        `
       }
     })
     const data = res.data

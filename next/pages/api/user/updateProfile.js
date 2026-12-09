@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -22,8 +23,25 @@ async function updateProfile({
       },
       data: {
         query: `
-        mutation UpdateProfile($input: CreateUpdateAccountInput!) {
-          CreateUpdateAccount (input: $input) {
+        mutation UpdateProfile(
+          $firstName: String
+          $lastName: String
+          $isEmailVisible: Boolean
+          $website: String
+          $github: String
+          $twitter: String
+          $linkedin: String
+        ) {
+          CreateUpdateAccount (input: {
+            id: ${accountIdLiteral(id)}
+            firstName: $firstName
+            lastName: $lastName
+            isEmailVisible: $isEmailVisible
+            website: $website
+            github: $github
+            twitter: $twitter
+            linkedin: $linkedin
+          }) {
             errors {
               field,
               messages
@@ -31,16 +49,13 @@ async function updateProfile({
           }
         }`,
         variables: {
-          input: {
-            id,
-            firstName,
-            lastName,
-            isEmailVisible: isEmailVisible === true || isEmailVisible === "true",
-            website,
-            github,
-            twitter,
-            linkedin
-          }
+          firstName,
+          lastName,
+          isEmailVisible: isEmailVisible === true || isEmailVisible === "true",
+          website,
+          github,
+          twitter,
+          linkedin
         }
       }
     })

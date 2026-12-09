@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -12,8 +13,8 @@ async function getAlreadySubscribed(id, token) {
       },
       data: {
         query: `
-          query GetAlreadySubscribed($id: ID!) {
-            allAccount (id: $id) {
+          query GetAlreadySubscribed {
+            allAccount (id: ${accountIdLiteral(id)}) {
               edges {
                 node {
                   id
@@ -42,8 +43,7 @@ async function getAlreadySubscribed(id, token) {
               }
             }
           }
-        `,
-        variables: { id }
+        `
       }
     })
     const data = res.data

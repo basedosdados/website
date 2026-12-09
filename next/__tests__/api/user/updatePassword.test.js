@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 describe("GET /api/user/updatePassword", () => {
-  it("manda id e senha em variables, com o token do cookie", async () => {
+  it("escreve o id na mutation e manda a senha em variables, com o token do cookie", async () => {
     axios.mockResolvedValue(gqlResponse({ CreateUpdateAccount: { clientMutationId: null } }))
     const { req, res } = createMocks({ query: { b: b64("10"), p: b64(tricky) }, cookies: { token: "tok" } })
 
@@ -24,9 +24,9 @@ describe("GET /api/user/updatePassword", () => {
 
     const call = axios.mock.calls[0][0]
     expect(call.headers).toEqual({ Authorization: "Bearer tok" })
-    expect(call.data.variables).toEqual({ id: "10", password: tricky })
+    expect(call.data.variables).toEqual({ password: tricky })
     expect(call.data.query).not.toContain(tricky)
-    expect(call.data.query).toContain("$id: ID!")
+    expect(call.data.query).toContain('input: { id: "10", password: $password }')
     expect(res.statusCode).toBe(200)
     expect(res.body).toEqual({ success: true })
   })

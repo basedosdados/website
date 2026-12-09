@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -15,7 +16,6 @@ async function updateProfileSurvey({
 ) {
   const input = skip === "true"
     ? {
-        id,
         availableForResearch: "NO",
         workArea: null,
         workRole: null,
@@ -25,7 +25,6 @@ async function updateProfileSurvey({
         discoveryMethod: null
       }
     : {
-        id,
         workArea,
         workRole,
         workSize,
@@ -44,15 +43,32 @@ async function updateProfileSurvey({
       },
       data: {
         query: `
-          mutation UpdateProfileSurvey($input: CreateUpdateAccountInput!) {
-            CreateUpdateAccount (input: $input) {
+          mutation UpdateProfileSurvey(
+            $workArea: String
+            $workRole: String
+            $workSize: String
+            $workDataTool: String
+            $workGoal: String
+            $discoveryMethod: String
+            $availableForResearch: String
+          ) {
+            CreateUpdateAccount (input: {
+              id: ${accountIdLiteral(id)}
+              workArea: $workArea
+              workRole: $workRole
+              workSize: $workSize
+              workDataTool: $workDataTool
+              workGoal: $workGoal
+              discoveryMethod: $discoveryMethod
+              availableForResearch: $availableForResearch
+            }) {
               errors {
                 field,
                 messages
               }
             }
           }`,
-        variables: { input }
+        variables: input
       }
     })
 

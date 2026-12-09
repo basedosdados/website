@@ -41,16 +41,28 @@ describe("consultas de conta por id", () => {
   it.each([
     ["getMembers", getMembers],
     ["getAlreadySubscribed", getAlreadySubscribed],
-  ])("%s manda o id em variables", async (_, handler) => {
+  ])("%s escreve o id na query, onde o owner_required do backend o encontra", async (_, handler) => {
     axios.mockResolvedValue(gqlResponse({ allAccount: { edges: [{ node: {} }] } }))
     const { req, res } = createMocks({ query: { p: b64("10") }, cookies: { token: "tok" } })
 
     await handler(req, res)
 
     const { query, variables } = axios.mock.calls[0][0].data
-    expect(query).toContain("allAccount (id: $id)")
-    expect(variables).toEqual({ id: "10" })
+    expect(query).toContain('allAccount (id: "10")')
+    expect(variables).toBeUndefined()
     expect(res.statusCode).toBe(200)
+  })
+
+  it.each([
+    ["getMembers", getMembers],
+    ["getAlreadySubscribed", getAlreadySubscribed],
+  ])("%s responde 500 sem consultar o backend quando o id não é numérico", async (_, handler) => {
+    const { req, res } = createMocks({ query: { p: b64('10") { edges } }') }, cookies: { token: "tok" } })
+
+    await handler(req, res)
+
+    expect(axios).not.toHaveBeenCalled()
+    expect(res.statusCode).toBe(500)
   })
 })
 
@@ -66,7 +78,7 @@ describe.each([
       cookies: { token: "tok" },
     })
 
-  it("busca a assinatura BD Pro do admin e chama a mutation com variables", async () => {
+  it("busca a assinatura BD Pro do admin (id escrito na query) e chama a mutation com variables", async () => {
     axios
       .mockResolvedValueOnce(adminSubscriptions)
       .mockResolvedValueOnce(gqlResponse({ [mutation]: { ok: true, errors: null } }))
@@ -75,8 +87,8 @@ describe.each([
     await handler(req, res)
 
     const lookup = axios.mock.calls[0][0].data
-    expect(lookup.variables).toEqual({ id: "1" })
-    expect(lookup.query).toContain("allAccount (id: $id)")
+    expect(lookup.variables).toBeUndefined()
+    expect(lookup.query).toContain('allAccount (id: "1")')
 
     const call = axios.mock.calls[1][0].data
     expect(call.query).toContain(mutation)

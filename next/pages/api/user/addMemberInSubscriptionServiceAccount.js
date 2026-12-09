@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -22,8 +23,8 @@ async function addMemberInSubscriptionServiceAccount(idAdmin, email, token) {
       },
       data: {
         query: `
-          query GetAdminSubscriptions($id: ID!) {
-            allAccount (id: $id) {
+          query GetAdminSubscriptions {
+            allAccount (id: ${accountIdLiteral(idAdmin)}) {
               edges {
                 node {
                   internalSubscription (isActive: true, first: 20) {
@@ -38,8 +39,7 @@ async function addMemberInSubscriptionServiceAccount(idAdmin, email, token) {
               }
             }
           }
-        `,
-        variables: { id: idAdmin }
+        `
       }
     })
     const subscriptions = res?.data?.data?.allAccount?.edges?.[0]?.node?.internalSubscription?.edges?.map((edge) => edge?.node) || []

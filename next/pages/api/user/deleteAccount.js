@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -12,10 +13,9 @@ async function deleteAccount(id, token) {
       },
       data: {
         query: `
-        mutation DeleteAccount($id: ID!) {
-          DeleteAccount (id: $id) { ok }
-        }`,
-        variables: { id }
+        mutation DeleteAccount {
+          DeleteAccount (id: ${accountIdLiteral(id)}) { ok }
+        }`
       }
     })
 

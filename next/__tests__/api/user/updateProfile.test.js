@@ -29,7 +29,7 @@ afterEach(() => {
 })
 
 describe("GET /api/user/updateProfile", () => {
-  it("manda o perfil inteiro como input em variables", async () => {
+  it("escreve o id na mutation e manda os campos do perfil em variables", async () => {
     axios.mockResolvedValue(gqlResponse({ CreateUpdateAccount: { errors: [] } }))
     const { req, res } = createMocks({ query: query(), cookies: { token: "tok" } })
 
@@ -37,19 +37,16 @@ describe("GET /api/user/updateProfile", () => {
 
     const call = axios.mock.calls[0][0]
     expect(call.headers).toEqual({ Authorization: "Bearer tok" })
-    expect(call.data.query).toContain("$input: CreateUpdateAccountInput!")
+    expect(call.data.query).toContain('id: "10"')
     expect(call.data.query).not.toContain("Mari")
     expect(call.data.variables).toEqual({
-      input: {
-        id: "10",
-        firstName: 'Maria "Mari"',
-        lastName: "Silva\\Souza",
-        isEmailVisible: true,
-        website: "",
-        github: "",
-        twitter: "",
-        linkedin: "",
-      },
+      firstName: 'Maria "Mari"',
+      lastName: "Silva\\Souza",
+      isEmailVisible: true,
+      website: "",
+      github: "",
+      twitter: "",
+      linkedin: "",
     })
     expect(res.statusCode).toBe(200)
     expect(res.body).toEqual({ errors: [] })
@@ -65,7 +62,7 @@ describe("GET /api/user/updateProfile", () => {
 
     await handler(req, res)
 
-    expect(axios.mock.calls[0][0].data.variables.input.isEmailVisible).toBe(expected)
+    expect(axios.mock.calls[0][0].data.variables.isEmailVisible).toBe(expected)
   })
 
   it("devolve os erros de validação da mutation", async () => {

@@ -20,7 +20,7 @@ afterEach(() => {
 })
 
 describe("GET /api/user/updateProfileSurvey", () => {
-  it("manda as respostas como input em variables", async () => {
+  it("escreve o id na mutation e manda as respostas em variables", async () => {
     axios.mockResolvedValue(gqlResponse({ CreateUpdateAccount: { errors: [] } }))
     const { req, res } = createMocks({ query: query({ s: "false" }), cookies: { token: "tok" } })
 
@@ -28,19 +28,16 @@ describe("GET /api/user/updateProfileSurvey", () => {
 
     const call = axios.mock.calls[0][0]
     expect(call.headers).toEqual({ Authorization: "Bearer tok" })
-    expect(call.data.query).toContain("$input: CreateUpdateAccountInput!")
+    expect(call.data.query).toContain('id: "10"')
     expect(call.data.query).not.toContain("CARGO")
     expect(call.data.variables).toEqual({
-      input: {
-        id: "10",
-        workArea: "ACADEMIA",
-        workRole: 'CARGO "X"',
-        workSize: "SMALL",
-        workDataTool: "PYTHON",
-        workGoal: "GOAL",
-        discoveryMethod: "SEARCH",
-        availableForResearch: "YES",
-      },
+      workArea: "ACADEMIA",
+      workRole: 'CARGO "X"',
+      workSize: "SMALL",
+      workDataTool: "PYTHON",
+      workGoal: "GOAL",
+      discoveryMethod: "SEARCH",
+      availableForResearch: "YES",
     })
     expect(res.statusCode).toBe(200)
     expect(res.body).toEqual({ errors: [] })
@@ -53,16 +50,13 @@ describe("GET /api/user/updateProfileSurvey", () => {
     await handler(req, res)
 
     expect(axios.mock.calls[0][0].data.variables).toEqual({
-      input: {
-        id: "10",
-        availableForResearch: "NO",
-        workArea: null,
-        workRole: null,
-        workSize: null,
-        workDataTool: "NONE",
-        workGoal: null,
-        discoveryMethod: null,
-      },
+      availableForResearch: "NO",
+      workArea: null,
+      workRole: null,
+      workSize: null,
+      workDataTool: "NONE",
+      workGoal: null,
+      discoveryMethod: null,
     })
     expect(res.statusCode).toBe(200)
   })
