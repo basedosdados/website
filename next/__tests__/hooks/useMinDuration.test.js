@@ -14,14 +14,14 @@ describe("useMinDuration", () => {
     })
     expect(result.current).toBe(true)
 
-    act(() => vi.advanceTimersByTime(200))
+    act(() => { vi.advanceTimersByTime(200) })
     rerender({ active: false })
     expect(result.current).toBe(true)
 
-    act(() => vi.advanceTimersByTime(399))
+    act(() => { vi.advanceTimersByTime(399) })
     expect(result.current).toBe(true)
 
-    act(() => vi.advanceTimersByTime(1))
+    act(() => { vi.advanceTimersByTime(1) })
     expect(result.current).toBe(false)
   })
 
@@ -30,7 +30,7 @@ describe("useMinDuration", () => {
       initialProps: { active: true },
     })
 
-    act(() => vi.advanceTimersByTime(700))
+    act(() => { vi.advanceTimersByTime(700) })
     rerender({ active: false })
 
     expect(result.current).toBe(false)
@@ -51,7 +51,7 @@ describe("useMinDuration", () => {
 
     rerender({ active: false })
     rerender({ active: true })
-    act(() => vi.advanceTimersByTime(1000))
+    act(() => { vi.advanceTimersByTime(1000) })
 
     expect(result.current).toBe(true)
   })

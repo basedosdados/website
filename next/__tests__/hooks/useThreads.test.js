@@ -4,7 +4,7 @@ import axios from "axios"
 import { act, waitFor } from "@testing-library/react"
 import useThreads from "../../hooks/useThreads"
 import { renderHook } from "./renderHook"
-import { createQueryWrapper } from "./chatbotQuery"
+import { createQueryWrapper, flushQueryNotifications } from "./chatbotQuery"
 
 vi.mock("axios")
 
@@ -29,7 +29,8 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {})
 })
 
-afterEach(() => {
+afterEach(async () => {
+  await flushQueryNotifications()
   vi.restoreAllMocks()
   axios.get.mockReset()
   axios.delete.mockReset()
@@ -89,5 +90,6 @@ describe("useThreads", () => {
     })
 
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["validateToken"] })
+    await waitFor(() => expect(result.current.threads).toEqual(THREADS))
   })
 })

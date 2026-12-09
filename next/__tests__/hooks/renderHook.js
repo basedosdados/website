@@ -1,6 +1,5 @@
 import { render } from "@testing-library/react"
 
-// @testing-library/react 12 (React 17) não tem renderHook.
 export function renderHook(hook, { initialProps, wrapper: Wrapper } = {}) {
   const result = { current: undefined }
 
