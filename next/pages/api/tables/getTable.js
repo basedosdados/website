@@ -1,6 +1,6 @@
 import axios from "axios";
 import { cleanGraphQLResponse } from "../../../utils";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 import { validate as isUuid } from "uuid";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
@@ -12,16 +12,16 @@ async function getTable(id, locale='pt') {
       method: "POST",
       data: {
         query: `
-        query {
-          allTable (id: "${id}") {
+        query GetTable($id: ID!) {
+          allTable (id: $id) {
             edges {
               node {
                 _id
                 slug
                 name
-                name${capitalize(locale)}
+                name${localeSuffix(locale)}
                 description
-                description${capitalize(locale)}
+                description${localeSuffix(locale)}
                 isClosed
                 dataset {
                   _id
@@ -32,7 +32,7 @@ async function getTable(id, locale='pt') {
                         _id
                         slug
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -54,13 +54,13 @@ async function getTable(id, locale='pt') {
                 isDeprecated
                 temporalCoverage
                 fullTemporalCoverage
-                spatialCoverageName${capitalize(locale)}
+                spatialCoverageName${localeSuffix(locale)}
                 rawDataSource {
                   edges {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                       dataset {
                         _id
                       }
@@ -119,14 +119,14 @@ async function getTable(id, locale='pt') {
                           node {
                             _id
                             name
-                            name${capitalize(locale)}
+                            name${localeSuffix(locale)}
                           }
                         }
                       }
                       entity {
                         _id
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -136,7 +136,7 @@ async function getTable(id, locale='pt') {
           }
         }
         `,
-        variables: null
+        variables: { id }
       }
     })
     const data = res.data

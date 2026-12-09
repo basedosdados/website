@@ -7,7 +7,9 @@ async function validateToken(token) {
     const res = await axios({
       url: API_URL,
       method: "POST",
-      data: { query: ` mutation { verifyToken ( token: "${token}" ) { payload } }`
+      data: {
+        query: `mutation VerifyToken($token: String!) { verifyToken (token: $token) { payload } }`,
+        variables: { token }
       }
     })
     const data = res.data?.data?.verifyToken?.payload

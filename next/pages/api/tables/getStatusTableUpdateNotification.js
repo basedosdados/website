@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdDigits } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -12,12 +13,13 @@ async function getStatusTableUpdateNotification(user, tableId, token) {
       },
       data: {
         query: `
-        query {
-          statusTableUpdateNotification(tableId: "${tableId}", userId: ${user}){
+        query StatusTableUpdateNotification($tableId: String!, $userId: Int!) {
+          statusTableUpdateNotification(tableId: $tableId, userId: $userId){
             status
           }
         }
-        `
+        `,
+        variables: { tableId, userId: Number(accountIdDigits(user)) }
       }
     })
     const data = res?.data?.data?.statusTableUpdateNotification

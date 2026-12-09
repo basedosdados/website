@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdDigits } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -12,13 +13,14 @@ async function DeactivateAllTableUpadateNotifications(user, token) {
       },
       data: {
         query: `
-        mutation {
-          DeactivateAllTableUpadateNotification(userId: ${user}){
+        mutation DeactivateAllTableUpadateNotification($userId: Int!) {
+          DeactivateAllTableUpadateNotification(userId: $userId){
             success
             deactivatedCount
           }
         }
-        `
+        `,
+        variables: { userId: Number(accountIdDigits(user)) }
       }
     })
     const data = res?.data?.data?.DeactivateAllTableUpadateNotification

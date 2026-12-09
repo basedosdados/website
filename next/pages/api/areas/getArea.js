@@ -1,5 +1,5 @@
 import axios from "axios";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`;
 
@@ -10,20 +10,20 @@ async function getArea(slug, locale) {
       method: "POST",
       data: {
         query: `
-        query {
-          allArea (slug: "${slug}") {
+        query GetArea($slug: String!) {
+          allArea (slug: $slug) {
             edges {
               node {
                 _id
                 slug
                 name
-                name${capitalize(locale)}
+                name${localeSuffix(locale)}
               }
             }
           }
         }
         `,
-        variables: null
+        variables: { slug }
       }
     });
     const data = res?.data?.data?.allArea?.edges;
