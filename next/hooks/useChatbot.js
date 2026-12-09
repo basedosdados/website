@@ -5,72 +5,18 @@ import { flushSync } from 'react-dom'
 import { useChatbotContext } from '../context/ChatbotContext'
 import { clearClientSession } from '../utils'
 import useChatbotAuth from './useChatbotAuth'
-
-const TYPEWRITER_FRAME_INTERVAL_MS = 1000 / 30
-const TYPEWRITER_MIN_CHARS_PER_FRAME = 3
-const TYPEWRITER_DECAY_DIVISOR = 18
-
-function isAuthFailure(errorOrStatus) {
-  const status =
-    typeof errorOrStatus === 'number'
-      ? errorOrStatus
-      : errorOrStatus?.response?.status
-  return status === 401 || status === 403
-}
-
-function messageSortTime(createdAt) {
-  if (createdAt == null) return null
-  const t = new Date(createdAt).getTime()
-  return Number.isFinite(t) ? t : null
-}
-
-function sortMessagesChronologically(list) {
-  return [...list].sort((a, b) => {
-    const ta = messageSortTime(a.created_at)
-    const tb = messageSortTime(b.created_at)
-    if (ta != null && tb != null && ta !== tb) return ta - tb
-    if (ta != null && tb == null) return -1
-    if (ta == null && tb != null) return 1
-    return String(a.id).localeCompare(String(b.id), undefined, { numeric: true })
-  })
-}
-
-function normalizeMessagesApiPayload(raw) {
-  if (raw == null) return []
-  if (Array.isArray(raw)) return raw
-  if (typeof raw === 'object' && Array.isArray(raw.messages)) return raw.messages
-  return []
-}
-
-function normalizeStructuredResponse(structuredResponse) {
-  if (!structuredResponse || typeof structuredResponse !== 'object') return structuredResponse
-  if (structuredResponse.follow_up_prompts !== undefined) return structuredResponse
-  if (structuredResponse.follow_up_questions !== undefined) {
-    return { ...structuredResponse, follow_up_prompts: structuredResponse.follow_up_questions }
-  }
-  return structuredResponse
-}
-
-function summarizeErrorPayload(body, maxLen = 600) {
-  if (body == null || body === '') return ''
-  try {
-    const s = typeof body === 'string' ? body.trim() : JSON.stringify(body)
-    if (!s) return ''
-    return s.length > maxLen ? `${s.slice(0, maxLen)}…` : s
-  } catch {
-    const s = String(body).trim()
-    return s.length > maxLen ? `${s.slice(0, maxLen)}…` : s
-  }
-}
-
-function chatbotError(message) {
-  return new Error(`[Chatbot] ${message}`)
-}
-
-function sameThreadId(a, b) {
-  if (a == null || b == null) return false
-  return String(a) === String(b)
-}
+import {
+  TYPEWRITER_FRAME_INTERVAL_MS,
+  chatbotError,
+  isAuthFailure,
+  normalizeMessagesApiPayload,
+  normalizeStructuredResponse,
+  sameThreadId,
+  sortMessagesChronologically,
+  splitNdjsonBuffer,
+  summarizeErrorPayload,
+  typewriterCharsPerFrame,
+} from '../lib/chatbot/messages'
 
 export default function useChatbot(initialThreadId = null, options = {}) {
   const { onThreadCreated } = options
@@ -431,10 +377,7 @@ export default function useChatbot(initialThreadId = null, options = {}) {
 
     if (charQueueRef.current.length > 0) {
       const remaining = charQueueRef.current.length
-      const charsPerFrame = Math.max(
-        TYPEWRITER_MIN_CHARS_PER_FRAME,
-        Math.ceil(remaining / TYPEWRITER_DECAY_DIVISOR)
-      )
+      const charsPerFrame = typewriterCharsPerFrame(remaining)
       const charsToAppend = charQueueRef.current.splice(0, charsPerFrame).join('')
       const botId = currentBotMessageIdRef.current
 
@@ -626,11 +569,10 @@ export default function useChatbot(initialThreadId = null, options = {}) {
             buffer += decoder.decode(value, { stream: true })
           }
 
-          const lines = buffer.split('\n')
-          buffer = done ? '' : lines.pop() || ''
+          const { lines, rest } = splitNdjsonBuffer(buffer, done)
+          buffer = rest
 
           for (const line of lines) {
-            if (!line.trim()) continue
             try {
               const event = JSON.parse(line)
               flushSync(() => {
