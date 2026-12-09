@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -21,7 +22,7 @@ async function updateUser({
       data: {
         query: `
         mutation CreateUpdateAccount($phone: String) {
-          CreateUpdateAccount(input: { id: "${id}", phone: $phone }) {
+          CreateUpdateAccount(input: { id: ${accountIdLiteral(id)}, phone: $phone }) {
             errors {
               field
               messages

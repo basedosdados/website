@@ -229,20 +229,20 @@ export default function DatasetPage ({ dataset, userGuide, hiddenDataset }) {
     const userBD = cookies.get("userBD") ? JSON.parse(cookies.get("userBD")) : null;
 
     try {
-      const responsePermission = await fetch("/api/user/getPermissionSudo");
-      const hasPermission = await responsePermission.json();
-
-      if (hasPermission?.isAdmin === true) {
-        setIsBDSudo(true);
-        return;
-      }
-
-      if (!hasPermission || hasPermission.email === "undefined" || (userBD && hasPermission.email === userBD.email)) {
+      if (!userBD) {
         setIsBDSudo(false);
         return;
       }
 
-      let newPermission = { isAdmin: false, email: "undefined" };
+      const responsePermission = await fetch("/api/user/getPermissionSudo");
+      const { permission } = await responsePermission.json();
+
+      if (permission && permission.email === userBD.email) {
+        setIsBDSudo(permission.isAdmin === true);
+        return;
+      }
+
+      let newPermission = { isAdmin: false, email: userBD.email };
 
       if (userBD?.isAdmin) {
         const id = userBD.id.split(":").pop();
@@ -253,7 +253,7 @@ export default function DatasetPage ({ dataset, userGuide, hiddenDataset }) {
           });
           const userData = await response.json();
           newPermission.isAdmin = !!userData?.isAdmin;
-          newPermission.email = userData?.email || "undefined";
+          newPermission.email = userData?.email || userBD.email;
         }
       }
 

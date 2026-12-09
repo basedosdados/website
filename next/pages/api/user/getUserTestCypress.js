@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`;
 
@@ -9,15 +10,16 @@ async function getAuthToken(email, password) {
       method: "POST",
       data: {
         query: `
-        mutation {
-          authToken (input: { email: "${email}", password: "${password}" }) {
+        mutation AuthToken($email: String!, $password: String!) {
+          authToken (input: { email: $email, password: $password }) {
             user {
               email
               id
             }
             token
           }
-        }`
+        }`,
+        variables: { email, password }
       }
     });
     return res.data;
@@ -37,8 +39,8 @@ async function getUserData(id, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${id}"){
+          query GetUser {
+            allAccount (id: ${accountIdLiteral(id)}) {
               edges {
                 node {
                   id
@@ -121,7 +123,7 @@ export default async function handler(req, res) {
 
     const userDataResponse = await getUserData(userId, token);
 
-    if (userDataResponse.error) {
+    if (userDataResponse.error || userDataResponse.errors) {
       return res.status(500).json({ error: "Failed to fetch user data" });
     }
 
