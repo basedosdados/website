@@ -76,7 +76,7 @@ Nomear tabelas é algo menos estruturado e, por isso, requer bom senso. Mas temo
 
 ## Formatos de tabelas
 
-Tabelas devem, na medida do possível, estar no formato `long`, ao invés de `wide`.
+A prioridade é manter a tabela no formato da fonte original. A passagem de `wide` para `long` é exceção, usada só quando simplifica muito o uso da tabela. Exemplo: uma tabela com uma coluna para cada ano vira uma tabela com as colunas `ano` e `valor`.
 
 ## Nomeação de variáveis
 
@@ -227,7 +227,9 @@ Aqui, filtramos pelas colunas particionadas `ano` e `sigla_uf`. Dessa forma, o B
 
 ### **Quando particionar uma tabela?**
 
-A primeira pergunta que surge quando se trata de particionamento é: _a partir de qual quantidade de linhas uma tabela deve ser particionada?_ A documentação do [GCP ](https://cloud.google.com/bigquery/docs/partitioned-tables?hl=pt-br) não define uma quantidade _x_ ou _y_  de linhas que deve ser particionada. O ideal é que as tabelas sejam particionadas, com poucas exceções. Por exemplo, tabelas com menos de 10.000 linhas, que não receberão mais ingestão de dados, não tem um custo de armazenamento e processamento altos e, portanto, não há necessidade de serem particionadas.
+Particione quando as partições tiverem, em média, pelo menos 10 GB, como recomenda a [documentação do BigQuery](https://cloud.google.com/bigquery/docs/partitioned-tables?hl=pt-br). Abaixo disso, a tabela não deve ser particionada: muitas partições pequenas aumentam os metadados da tabela e deixam as consultas mais lentas. Nesse caso, use a [clusterização](https://cloud.google.com/bigquery/docs/clustered-tables?hl=pt-br), que compensa a partir de 64 MB.
+
+Exceção: uma tabela com mais de 10 GB no total, atualizada com a substituição de partições inteiras (`insert_overwrite`), pode ter partições menores. Nela, a partição segue o período que cada atualização substitui (por exemplo, o ano).
 
 ### **Como particionar uma tabela?**
 
