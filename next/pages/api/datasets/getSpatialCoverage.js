@@ -1,19 +1,17 @@
 import axios from "axios";
-import { capitalize } from "lodash";
+import { localeSuffix } from "../../../lib/graphqlLocale";
 import { validate as isUuid } from "uuid";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`;
-const LOCALES = ["pt", "en", "es"];
 
 export default async function getSpatialCoverage(req, res) {
   const { id, locale = "pt" } = req.query || {};
-  const safeLocale = LOCALES.includes(locale) ? locale : "pt";
 
   if (!id || !isUuid(id)) {
     return res.status(400).json({ spatialCoverage: null });
   }
 
-  const field = `spatialCoverageName${capitalize(safeLocale)}`;
+  const field = `spatialCoverageName${localeSuffix(locale)}`;
 
   try {
     const response = await axios({
@@ -21,8 +19,8 @@ export default async function getSpatialCoverage(req, res) {
       method: "POST",
       data: {
         query: `
-        query {
-          allDataset (id: "${id}") {
+        query GetSpatialCoverage($id: ID!) {
+          allDataset (id: $id) {
             edges {
               node {
                 _id
@@ -32,7 +30,7 @@ export default async function getSpatialCoverage(req, res) {
           }
         }
         `,
-        variables: null,
+        variables: { id },
       },
     });
 

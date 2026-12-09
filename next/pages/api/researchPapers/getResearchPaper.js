@@ -10,8 +10,8 @@ async function getResearchPaper(id) {
       method: "POST",
       data: {
         query: `
-        query {
-          allResearchpaper (id: "${id}") {
+        query GetResearchPaper($id: ID!) {
+          allResearchpaper (id: $id) {
             edges {
               node {
                 _id
@@ -47,7 +47,7 @@ async function getResearchPaper(id) {
           }
         }
         `,
-        variables: null
+        variables: { id }
       }
     });
     return res.data;

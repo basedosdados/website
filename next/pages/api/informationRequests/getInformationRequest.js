@@ -1,6 +1,6 @@
 import axios from "axios";
 import { cleanGraphQLResponse } from "../../../utils";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -11,8 +11,8 @@ async function getInformationRequest(id, locale = 'pt') {
       method: "POST",
       data: {
         query: `
-        query {
-          allInformationrequest (id: "${id}"){
+        query GetInformationRequest($id: ID!) {
+          allInformationrequest (id: $id){
             edges {
               node {
                 _id
@@ -20,7 +20,7 @@ async function getInformationRequest(id, locale = 'pt') {
                 url
                 dataUrl
                 observations
-                observations${capitalize(locale)}
+                observations${localeSuffix(locale)}
                 status {
                   slug
                 }
@@ -34,7 +34,7 @@ async function getInformationRequest(id, locale = 'pt') {
                       entity {
                         _id
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -42,14 +42,14 @@ async function getInformationRequest(id, locale = 'pt') {
                 status {
                   _id
                   name
-                  name${capitalize(locale)}
+                  name${localeSuffix(locale)}
                 }
               }
             }
           }
         }
         `,
-        variables: null
+        variables: { id }
       }
     })
     const data = res?.data

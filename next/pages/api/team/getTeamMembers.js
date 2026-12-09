@@ -1,5 +1,5 @@
 import axios from "axios";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -7,7 +7,13 @@ async function getTeamMembers(team, locale = 'pt') {
   const token = await axios({
     url: API_URL,
     method: "POST",
-    data: { query: ` mutation { authToken (input: { email: "${process.env.BACKEND_AUTH_EMAIL.trim()}", password: "${process.env.BACKEND_AUTH_PASSWORD.trim()}" }) { token } }` }
+    data: {
+      query: `mutation AuthToken($email: String!, $password: String!) { authToken (input: { email: $email, password: $password }) { token } }`,
+      variables: {
+        email: process.env.BACKEND_AUTH_EMAIL.trim(),
+        password: process.env.BACKEND_AUTH_PASSWORD.trim()
+      }
+    }
   })
 
   if(token?.data.errors) return ({status: "err_getCareer_0"})
@@ -22,8 +28,8 @@ async function getTeamMembers(team, locale = 'pt') {
       },
       data: {
         query: `
-        query {
-          allAccount (careers_Team_Slug: "${team}", profile: A_1){
+        query GetTeamMembers($team: String!) {
+          allAccount (careers_Team_Slug: $team, profile: A_1){
             edges {
               node {
                 firstName
@@ -41,12 +47,12 @@ async function getTeamMembers(team, locale = 'pt') {
                       team {
                         slug
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                       role {
                         slug
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                       startAt
                       endAt
@@ -57,7 +63,8 @@ async function getTeamMembers(team, locale = 'pt') {
             }
           }
         }
-        `
+        `,
+        variables: { team }
       }
     })
     if(res?.data?.errors) return {status: "err_getCareer_2"}

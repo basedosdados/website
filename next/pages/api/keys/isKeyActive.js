@@ -17,8 +17,8 @@ async function isKeyActive(id) {
       method: "POST",
       data: {
         query: `
-        query {
-          allDataapikey (hash: "${hash}") {
+        query IsKeyActive($hash: String!) {
+          allDataapikey (hash: $hash) {
             edges {
               node {
                 isActive

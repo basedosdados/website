@@ -1,5 +1,5 @@
 import axios from "axios";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 import { validate as isUuid } from "uuid";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`;
@@ -15,17 +15,17 @@ export default async function getDataset(id, locale = 'pt') {
       method: "POST",
       data: {
         query: `
-        query {
-          allDataset (id: "${id}") {
+        query GetDataset($id: ID!) {
+          allDataset (id: $id) {
             edges {
               node {
                 _id
                 slug
                 usageGuide
                 name
-                name${capitalize(locale)}
+                name${localeSuffix(locale)}
                 description
-                description${capitalize(locale)}
+                description${localeSuffix(locale)}
                 temporalCoverage
                 status {
                   slug
@@ -35,7 +35,7 @@ export default async function getDataset(id, locale = 'pt') {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                     }
                   }
                 }
@@ -44,7 +44,7 @@ export default async function getDataset(id, locale = 'pt') {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                     }
                   }
                 }
@@ -54,7 +54,7 @@ export default async function getDataset(id, locale = 'pt') {
                       _id
                       slug
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                       website
                       picture
                     }
@@ -70,7 +70,7 @@ export default async function getDataset(id, locale = 'pt') {
                         _id
                         slug
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -80,13 +80,13 @@ export default async function getDataset(id, locale = 'pt') {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                       order
                       status {
                         _id
                         slug
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -105,7 +105,7 @@ export default async function getDataset(id, locale = 'pt') {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                       slug
                       isClosed
                       fullTemporalCoverage
@@ -114,7 +114,7 @@ export default async function getDataset(id, locale = 'pt') {
                         _id
                         slug
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -124,7 +124,7 @@ export default async function getDataset(id, locale = 'pt') {
           }
         }
         `,
-        variables: null
+        variables: { id }
       }
     });
     const data = res?.data?.data?.allDataset?.edges[0]?.node;

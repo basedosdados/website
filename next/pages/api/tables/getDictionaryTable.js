@@ -9,11 +9,11 @@ async function getDictionaryTable(id, slug) {
       method: "POST",
       data: {
         query: `
-        query {
-          allDataset (id: "${id}") {
+        query GetDictionaryTable($id: ID!, $slug: String!) {
+          allDataset (id: $id) {
             edges {
               node {
-                tables (slug: "${slug}") {
+                tables (slug: $slug) {
                   edges {
                     node {
                       _id
@@ -40,7 +40,8 @@ async function getDictionaryTable(id, slug) {
             }
           }
         }
-        `
+        `,
+        variables: { id, slug }
       }
     })
     const data = res?.data?.data?.allDataset?.edges[0]?.node?.tables?.edges[0]?.node

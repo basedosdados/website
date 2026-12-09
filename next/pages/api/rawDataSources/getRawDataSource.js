@@ -1,6 +1,6 @@
 import axios from "axios";
 import { cleanGraphQLResponse } from "../../../utils";
-import { capitalize } from 'lodash';
+import { localeSuffix } from '../../../lib/graphqlLocale';
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`;
 
@@ -11,29 +11,29 @@ async function getRawDataSource(id, locale = 'pt') {
       method: "POST",
       data: {
         query: `
-        query {
-          allRawdatasource (id: "${id}") {
+        query GetRawDataSource($id: ID!) {
+          allRawdatasource (id: $id) {
             edges {
               node {
                 _id
                 name
-                name${capitalize(locale)}
+                name${localeSuffix(locale)}
                 description
-                description${capitalize(locale)}
+                description${localeSuffix(locale)}
                 url
                 languages {
                   edges {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                     }
                   }
                 }
                 availability {
                   _id
                   name
-                  name${capitalize(locale)}
+                  name${localeSuffix(locale)}
                 }
                 status {
                   slug
@@ -50,11 +50,11 @@ async function getRawDataSource(id, locale = 'pt') {
                       entity {
                         _id
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                         category {
                           _id
                           name
-                          name${capitalize(locale)}
+                          name${localeSuffix(locale)}
                         }
                       }
                     }
@@ -70,14 +70,14 @@ async function getRawDataSource(id, locale = 'pt') {
                           node {
                             _id
                             name
-                            name${capitalize(locale)}
+                            name${localeSuffix(locale)}
                           }
                         }
                       }
                       entity {
                         _id
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -88,7 +88,7 @@ async function getRawDataSource(id, locale = 'pt') {
                     node {
                       _id
                       name
-                      name${capitalize(locale)}
+                      name${localeSuffix(locale)}
                     }
                   }
                 }
@@ -97,7 +97,7 @@ async function getRawDataSource(id, locale = 'pt') {
                   _id
                   url
                   name
-                  name${capitalize(locale)}
+                  name${localeSuffix(locale)}
                 }
                 coverages {
                   edges {
@@ -106,7 +106,7 @@ async function getRawDataSource(id, locale = 'pt') {
                       area {
                         _id
                         name
-                        name${capitalize(locale)}
+                        name${localeSuffix(locale)}
                       }
                     }
                   }
@@ -116,7 +116,7 @@ async function getRawDataSource(id, locale = 'pt') {
           }
         }
         `,
-        variables: null
+        variables: { id }
       }
     });
     const data = res.data;
