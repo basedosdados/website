@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -22,8 +23,8 @@ async function addMemberInSubscription(idAdmin, id, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${idAdmin}") {
+          query GetAdminSubscriptions {
+            allAccount (id: ${accountIdLiteral(idAdmin)}) {
               edges {
                 node {
                   internalSubscription (isActive: true, first: 20) {
@@ -57,13 +58,14 @@ async function addMemberInSubscription(idAdmin, id, token) {
       },
       data: {
         query: `
-          mutation {
-            addStripeSubscriptionMember(accountId: "${id}", subscriptionId: "${subscriptionId}") {
+          mutation AddStripeSubscriptionMember($accountId: ID!, $subscriptionId: ID!) {
+            addStripeSubscriptionMember(accountId: $accountId, subscriptionId: $subscriptionId) {
               ok
               errors
             }
           }
-        `
+        `,
+        variables: { accountId: id, subscriptionId }
       }
     })
     return res.data?.data?.addStripeSubscriptionMember

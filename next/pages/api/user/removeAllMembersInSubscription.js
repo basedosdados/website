@@ -1,4 +1,5 @@
 import axios from "axios";
+import { accountIdLiteral } from "../../../lib/accountId";
 
 const API_URL= `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
@@ -22,8 +23,8 @@ async function removeAllMembersInSubscription(idAdmin, token) {
       },
       data: {
         query: `
-          query {
-            allAccount (id: "${idAdmin}") {
+          query GetAdminSubscriptions {
+            allAccount (id: ${accountIdLiteral(idAdmin)}) {
               edges {
                 node {
                   internalSubscription (isActive: true, first: 20) {
@@ -57,13 +58,14 @@ async function removeAllMembersInSubscription(idAdmin, token) {
       },
       data: {
         query: `
-          mutation {
-            removeAllStripeSubscriptionMembers(subscriptionId: "${subscriptionId}") {
+          mutation RemoveAllStripeSubscriptionMembers($subscriptionId: ID!) {
+            removeAllStripeSubscriptionMembers(subscriptionId: $subscriptionId) {
               ok
               errors
             }
           }
-        `
+        `,
+        variables: { subscriptionId }
       }
     })
     return res.data

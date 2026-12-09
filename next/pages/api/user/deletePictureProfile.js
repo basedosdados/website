@@ -12,11 +12,12 @@ async function deletePictureProfile(id, token) {
       },
       data: {
         query: `
-        mutation {
-          DeleteAccountPictureMutation (id: "${id}") {
+        mutation DeleteAccountPicture($id: ID!) {
+          DeleteAccountPictureMutation (id: $id) {
             ok
           }
-        }`
+        }`,
+        variables: { id }
       }
     })
 
