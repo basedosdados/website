@@ -36,7 +36,10 @@ export default function useChatbotAuth() {
 
   const invalidateSessionCache = useCallback(() => {
     queryClient.removeQueries({ queryKey: ['validateToken'] });
-    queryClient.removeQueries({ queryKey: ['chatbotThreads'] });
+    queryClient.removeQueries({
+      queryKey: ['chatbotThreads'],
+      predicate: (query) => query.state.fetchStatus !== 'fetching',
+    });
   }, [queryClient]);
 
   const ensureSession = useCallback(async () => {
