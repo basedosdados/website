@@ -279,6 +279,7 @@
         "reactivateTrialNotice": "Você mantém os dias restantes do período de teste. A primeira cobrança será feita em {{date}}.",
         "reactivateNotice": "Seu plano não será cancelado e a próxima cobrança será feita em {{date}}.",
         "reactivateError": "Não foi possível continuar a assinatura. Tente novamente ou fale com o suporte.",
+        "paymentSetupError": "Não foi possível iniciar o pagamento. Tente novamente ou fale com o suporte.",
         "reactivateSuccessTitle": "Assinatura mantida!",
         "reactivateTrialSuccessDescription": "Você continua com acesso durante o período de teste e a cobrança começa quando ele terminar.",
         "reactivateSuccessDescription": "O cancelamento foi desfeito e seu plano será renovado automaticamente.",

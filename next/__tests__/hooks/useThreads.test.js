@@ -46,12 +46,14 @@ describe("useThreads", () => {
     expect(result.current.error).toBeNull()
   })
 
-  it("sem sessão tenta renovar e não chama a rota de threads", async () => {
+  it("sem sessão tenta renovar, não chama a rota de threads e termina com erro", async () => {
     routes({ validate: false })
     const { result } = setup()
 
-    await waitFor(() => expect(axios.get).toHaveBeenCalledWith("/api/user/refreshToken"))
+    await waitFor(() => expect(result.current.error?.message).toBe("Sessão não autorizada"))
+    expect(axios.get).toHaveBeenCalledWith("/api/user/refreshToken")
     expect(axios.get).not.toHaveBeenCalledWith("/api/chatbot/threads")
+    expect(result.current.isLoading).toBe(false)
     expect(result.current.threads).toEqual([])
   })
 
@@ -59,9 +61,11 @@ describe("useThreads", () => {
     routes({ threads: () => Promise.reject({ response: { status: 401 } }) })
     const { queryClient, wrapper } = createQueryWrapper()
     const removeQueries = vi.spyOn(queryClient, "removeQueries")
-    renderHook(() => useThreads(), { wrapper })
+    const { result } = renderHook(() => useThreads(), { wrapper })
 
-    await waitFor(() => expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["validateToken"] }))
+    await waitFor(() => expect(result.current.error).toEqual({ response: { status: 401 } }))
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["validateToken"] })
+    expect(result.current.isLoading).toBe(false)
   })
 
   it("deleteThread apaga pelo id e recarrega a lista", async () => {
