@@ -166,7 +166,7 @@ export default function PlansAndPayment ({ userData }) {
   const startedChatbotTrialRef = useRef(false)
   // Produto ("chatbot" | "bd_pro") cuja assinatura com cancelamento agendado está sendo reativada.
   const [reactivateMode, setReactivateMode] = useState(null)
-  const [reactivationError, setReactivationError] = useState("")
+  const [checkoutError, setCheckoutError] = useState("")
 
   const internalSubscriptions = userData?.internalSubscription?.edges?.map((edge) => edge?.node) || []
   const bdProSubscriptionInfo = internalSubscriptions.find((subscription) => {
@@ -313,7 +313,7 @@ export default function PlansAndPayment ({ userData }) {
           campaign.product,
           interval,
         )
-        setReactivationError("")
+        setCheckoutError("")
         setReactivateMode(campaign.product)
       }
       const planKey = campaign.product === "bd_pro"
@@ -396,7 +396,7 @@ export default function PlansAndPayment ({ userData }) {
     campaignDismissedRef.current = true
     startedChatbotTrialRef.current = false
     setReactivateMode(null)
-    setReactivationError("")
+    setCheckoutError("")
   }
 
   function startReactivation(product) {
@@ -405,7 +405,7 @@ export default function PlansAndPayment ({ userData }) {
     const planKey = product === "bd_pro" ? `bd_pro_${interval}` : `bd_chatbot_${interval}`
     const planId = plans?.[planKey]?._id
     if (!planId) return
-    setReactivationError("")
+    setCheckoutError("")
     setReactivateMode(product)
     setToggleAnual(interval === "year")
     setPlan(planId)
@@ -1181,7 +1181,7 @@ export default function PlansAndPayment ({ userData }) {
                 </BodyText>
               )}
 
-              {reactivationError && (
+              {checkoutError && (
                 <BodyText
                   typography="small"
                   display="flex"
@@ -1191,7 +1191,7 @@ export default function PlansAndPayment ({ userData }) {
                   alignItems="center"
                 >
                   <Exclamation width="21px" height="21px" fill="#BF3434" />{" "}
-                  {reactivationError}
+                  {checkoutError}
                 </BodyText>
               )}
 
@@ -1212,7 +1212,7 @@ export default function PlansAndPayment ({ userData }) {
                 <Button
                   width={{ base: "100%", lg: "fit-content" }}
                   onClick={() => {
-                    setReactivationError("")
+                    setCheckoutError("")
                     setIsLoadingClientSecret(true)
                     setCheckoutStep("payment")
                   }}
@@ -1284,8 +1284,8 @@ export default function PlansAndPayment ({ userData }) {
                   userId: userNumericId,
                   sendPrice: canSwitchReactivationInterval,
                 } : null}
-                onReactivationError={(message) => {
-                  setReactivationError(message || t("username.reactivateError"))
+                onSetupError={(message) => {
+                  setCheckoutError(message || t(reactivateMode ? "username.reactivateError" : "username.paymentSetupError"))
                   setCheckoutStep("plan")
                 }}
               />
