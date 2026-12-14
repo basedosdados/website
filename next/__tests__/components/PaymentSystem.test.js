@@ -22,7 +22,9 @@ function mockRoutes(routes) {
   global.fetch = vi.fn((url) => {
     const path = url.split("?")[0]
     if (!(path in routes)) return Promise.reject(new Error(`rota inesperada: ${url}`))
-    return Promise.resolve({ json: () => Promise.resolve(routes[path]) })
+    const route = routes[path]
+    const { status = 200, body } = route?.status ? route : { body: route }
+    return Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) })
   })
 }
 
@@ -37,7 +39,7 @@ function setup(props = {}) {
     onErro: vi.fn(),
     isLoading: vi.fn(),
     onClientSecretReady: vi.fn(),
-    onReactivationError: vi.fn(),
+    onSetupError: vi.fn(),
   }
   const utils = renderWithChakra(<PaymentSystem plan={PLAN} {...handlers} {...props} />)
   return { ...handlers, ...utils }
@@ -79,6 +81,29 @@ describe("PaymentSystem: criação da assinatura", () => {
     expect(onClientSecretReady).toHaveBeenLastCalledWith({ isSetupIntent: true, isTrialStarted: false })
   })
 
+  it.each([
+    ["500 com { error }", { status: 500, body: { error: "err" } }],
+    ["200 com null", null],
+    ["200 com algo que não é client secret", "boom"],
+  ])("falha (%s): libera o carregamento e avisa onSetupError, sem abrir o formulário", async (_, route) => {
+    mockRoutes({ "/api/stripe/createSubscription": route })
+    const { onSetupError, isLoading, onClientSecretReady, container } = setup()
+
+    await waitFor(() => expect(onSetupError).toHaveBeenCalledWith())
+    expect(isLoading).toHaveBeenLastCalledWith(false)
+    expect(onClientSecretReady).toHaveBeenCalledTimes(1)
+    expect(container.querySelector("[data-testid=elements]")).toBeNull()
+    expect(console.error).not.toHaveBeenCalled()
+  })
+
+  it("falha de rede: libera o carregamento e avisa onSetupError", async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error("network"))
+    const { onSetupError, isLoading } = setup()
+
+    await waitFor(() => expect(onSetupError).toHaveBeenCalledWith())
+    expect(isLoading).toHaveBeenLastCalledWith(false)
+  })
+
   it("não chama nada sem plano", () => {
     mockRoutes({})
     setup({ plan: undefined })
@@ -113,6 +138,17 @@ describe("PaymentSystem: trial do chatbot", () => {
     ])
     expect(onSucess).not.toHaveBeenCalled()
   })
+
+  it("rota do trial falhando: segue para a assinatura com cartão", async () => {
+    mockRoutes({
+      "/api/stripe/startChatbotTrial": { status: 500, body: { error: "err" } },
+      "/api/stripe/createSubscription": "seti_123_secret",
+    })
+    const { onSetupError } = setup({ enableChatbotTrial: true })
+
+    await confirmButton()
+    expect(onSetupError).not.toHaveBeenCalled()
+  })
 })
 
 describe("PaymentSystem: reativação", () => {
@@ -136,19 +172,19 @@ describe("PaymentSystem: reativação", () => {
     expect(isLoading).toHaveBeenLastCalledWith(false)
   })
 
-  it("erro da rota vai para onReactivationError", async () => {
+  it("erro da rota vai para onSetupError", async () => {
     mockRoutes({ "/api/stripe/reactivateSubscription": { ok: false, error: "no_canceled_subscription" } })
-    const { onReactivationError, onSucess } = setup({ reactivation })
+    const { onSetupError, onSucess } = setup({ reactivation })
 
-    await waitFor(() => expect(onReactivationError).toHaveBeenCalledWith("no_canceled_subscription"))
+    await waitFor(() => expect(onSetupError).toHaveBeenCalledWith("no_canceled_subscription"))
     expect(onSucess).not.toHaveBeenCalled()
   })
 
-  it("falha de rede também vai para onReactivationError", async () => {
+  it("falha de rede também vai para onSetupError", async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error("network"))
-    const { onReactivationError, isLoading } = setup({ reactivation })
+    const { onSetupError, isLoading } = setup({ reactivation })
 
-    await waitFor(() => expect(onReactivationError).toHaveBeenCalledWith(undefined))
+    await waitFor(() => expect(onSetupError).toHaveBeenCalledWith(undefined))
     expect(isLoading).toHaveBeenLastCalledWith(false)
   })
 })
@@ -193,12 +229,55 @@ describe("PaymentSystem: confirmação do pagamento", () => {
     expect(stripe.confirmPayment).not.toHaveBeenCalled()
   })
 
-  it("outro erro libera o botão de novo sem chamar onSucess nem onErro", async () => {
-    stripe.confirmPayment.mockResolvedValue({ error: { code: "incomplete_number" } })
-    const { onSucess, onErro } = await submitWith("pi_123_secret")
+  const authFailure = {
+    code: "payment_intent_authentication_failure",
+    type: "invalid_request_error",
+    message: "Não foi possível autenticar o pagamento.",
+  }
+
+  it.each([
+    ["pi_123_secret", "confirmPayment"],
+    ["seti_123_secret", "confirmSetup"],
+  ])("erro que a Stripe não mostra no formulário (%s) aparece embaixo do botão", async (secret, method) => {
+    stripe[method].mockResolvedValue({ error: authFailure })
+    const { onSucess, onErro } = await submitWith(secret)
+
+    expect(await screen.findByTestId("payment-error")).toHaveTextContent(authFailure.message)
+    expect(await confirmButton()).toBeInTheDocument()
+    expect(onSucess).not.toHaveBeenCalled()
+    expect(onErro).not.toHaveBeenCalled()
+  })
+
+  it.each(["card_error", "validation_error"])("erro %s fica só no formulário da Stripe", async (type) => {
+    stripe.confirmPayment.mockResolvedValue({ error: { code: "expired_card", type, message: "Seu cartão expirou." } })
+    const { onErro } = await submitWith("pi_123_secret")
 
     await waitFor(() => expect(stripe.confirmPayment).toHaveBeenCalled())
     expect(await confirmButton()).toBeInTheDocument()
+    expect(screen.queryByTestId("payment-error")).toBeNull()
+    expect(onErro).not.toHaveBeenCalled()
+  })
+
+  it("tentar de novo limpa a mensagem anterior", async () => {
+    stripe.confirmPayment
+      .mockResolvedValueOnce({ error: authFailure })
+      .mockResolvedValueOnce({ paymentIntent: { status: "succeeded" } })
+    const { onSucess } = await submitWith("pi_123_secret")
+    await screen.findByTestId("payment-error")
+
+    fireEvent.click(await confirmButton())
+
+    await waitFor(() => expect(onSucess).toHaveBeenCalled())
+    expect(screen.queryByTestId("payment-error")).toBeNull()
+  })
+
+  it("SetupIntent com campos inválidos para no submit, sem confirmar", async () => {
+    elements.submit.mockResolvedValue({ error: { type: "validation_error", message: "Número incompleto." } })
+    const { onSucess, onErro } = await submitWith("seti_123_secret")
+
+    await waitFor(() => expect(elements.submit).toHaveBeenCalled())
+    expect(await confirmButton()).toBeInTheDocument()
+    expect(stripe.confirmSetup).not.toHaveBeenCalled()
     expect(onSucess).not.toHaveBeenCalled()
     expect(onErro).not.toHaveBeenCalled()
   })

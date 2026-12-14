@@ -200,6 +200,7 @@
         "reactivateTrialNotice": "Conservas los días restantes de tu período de prueba. El primer cobro se hará el {{date}}.",
         "reactivateNotice": "Tu plan no será cancelado y el próximo cobro se hará el {{date}}.",
         "reactivateError": "No fue posible continuar la suscripción. Inténtalo de nuevo o contacta con soporte.",
+        "paymentSetupError": "No fue posible iniciar el pago. Inténtalo de nuevo o contacta con soporte.",
         "reactivateSuccessTitle": "¡Suscripción mantenida!",
         "reactivateTrialSuccessDescription": "Sigues con acceso durante el período de prueba y el cobro comenzará cuando termine.",
         "reactivateSuccessDescription": "La cancelación fue revertida y tu plan se renovará automáticamente.",

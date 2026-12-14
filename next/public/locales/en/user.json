@@ -285,6 +285,7 @@
         "reactivateTrialNotice": "You keep the remaining days of your free trial. The first charge will be on {{date}}.",
         "reactivateNotice": "Your plan will not be canceled and the next charge will be on {{date}}.",
         "reactivateError": "We couldn't continue your subscription. Please try again or contact support.",
+        "paymentSetupError": "We couldn't start the payment. Please try again or contact support.",
         "reactivateSuccessTitle": "Subscription kept!",
         "reactivateTrialSuccessDescription": "You keep access during your free trial, and billing starts when it ends.",
         "reactivateSuccessDescription": "The cancellation was undone and your plan will renew automatically.",

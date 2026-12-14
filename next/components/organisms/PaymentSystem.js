@@ -3,6 +3,7 @@ import {
   VStack,
   Skeleton,
   Spinner,
+  Text,
 } from "@chakra-ui/react"
 import { useState, useEffect } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
@@ -18,37 +19,57 @@ import { useTranslation } from 'next-i18next';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_KEY_STRIPE)
 
+const ErrorsShownByStripe = ["card_error", "validation_error"]
+
+export function isClientSecret(value) {
+  return typeof value === "string" && /^(pi|seti)_/.test(value)
+}
+
+async function getJson(url) {
+  try {
+    const res = await fetch(url, { method: "GET" })
+    const body = await res.json()
+    return res.ok ? body : null
+  } catch (error) {
+    console.error(error)
+    return null
+  }
+}
+
 const PaymentForm = ({ onSucess, onErro, clientSecret}) => {
   const { t } = useTranslation('user');
   const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
   const stripe = useStripe()
   const elements = useElements()
 
   const handlerSubmit = async (e) => {
-    setIsLoading(true)
     e.preventDefault()
+    setIsLoading(true)
+    setErrorMessage("")
 
-    const isSetupIntent = clientSecret.startsWith('seti_');
-    if (isSetupIntent) {
-      await elements.submit();
+    let data
+    if (clientSecret.startsWith('seti_')) {
+      const { error: submitError } = (await elements.submit()) || {}
+      if (submitError) return setIsLoading(false)
 
-      const data = await stripe.confirmSetup({
+      data = await stripe.confirmSetup({
         elements,
         clientSecret: clientSecret,
         redirect: 'if_required',
-      });
-  
-      if (data?.error?.code === "card_declined") return onErro();
-      if (data?.setupIntent?.status === "succeeded") return onSucess();
-
+      })
+      if (data?.setupIntent?.status === "succeeded") return onSucess()
     } else {
-      const data = await stripe.confirmPayment({
+      data = await stripe.confirmPayment({
         elements,
         redirect: 'if_required',
       })
-  
-      if(data?.error?.code === "card_declined") return onErro()
-      if(data?.paymentIntent?.status === "succeeded") return onSucess()
+      if (data?.paymentIntent?.status === "succeeded") return onSucess()
+    }
+
+    if (data?.error?.code === "card_declined") return onErro()
+    if (data?.error?.message && !ErrorsShownByStripe.includes(data.error.type)) {
+      setErrorMessage(data.error.message)
     }
     setIsLoading(false)
   }
@@ -82,6 +103,12 @@ const PaymentForm = ({ onSucess, onErro, clientSecret}) => {
         >
           {isLoading ? <Spinner /> : t('username.confirmPayment')}
         </Button>
+
+        {errorMessage && (
+          <Text role="alert" data-testid="payment-error" marginTop="12px" fontSize="14px" lineHeight="20px" color="#BF3434">
+            {errorMessage}
+          </Text>
+        )}
       </form>
     </VStack>
   )
@@ -97,7 +124,7 @@ export default function PaymentSystem({
   onClientSecretReady,
   enableChatbotTrial = false,
   reactivation = null,
-  onReactivationError,
+  onSetupError,
 }) {
   const [clientSecret, setClientSecret] = useState("")
 
@@ -177,7 +204,7 @@ export default function PaymentSystem({
       console.error(error)
     }
 
-    if (result?.clientSecret) {
+    if (isClientSecret(result?.clientSecret)) {
       setClientSecret(result.clientSecret)
       onClientSecretReady?.({ isSetupIntent: true, isTrialStarted: false })
       return isLoading(false)
@@ -185,15 +212,14 @@ export default function PaymentSystem({
 
     isLoading(false)
     if (result?.ok) return onSucess(false)
-    return onReactivationError?.(result?.error)
+    return onSetupError?.(result?.error)
   }
 
   const customerCreatPost = async (id, coupon) => {
     if (reactivation) return reactivateSubscription(id, coupon)
 
     if (enableChatbotTrial) {
-      const trial = await fetch(`/api/stripe/startChatbotTrial?p=${btoa(id)}`, {method: "GET"})
-        .then(res => res.json())
+      const trial = await getJson(`/api/stripe/startChatbotTrial?p=${btoa(id)}`)
 
       if (trial?.started) {
         setClientSecret(null)
@@ -202,17 +228,16 @@ export default function PaymentSystem({
       }
     }
 
-    const clientSecret = await fetch(`/api/stripe/createSubscription?p=${btoa(id)}&c=${btoa(coupon || "")}`, {method: "GET"})
-      .then(res => res.json())
+    const clientSecret = await getJson(`/api/stripe/createSubscription?p=${btoa(id)}&c=${btoa(coupon || "")}`)
 
-    if (clientSecret) {
-      setClientSecret(clientSecret)
-      onClientSecretReady?.({
-        isSetupIntent: clientSecret.startsWith("seti_"),
-        isTrialStarted: false,
-      })
-      return isLoading(false)
-    }
+    isLoading(false)
+    if (!isClientSecret(clientSecret)) return onSetupError?.()
+
+    setClientSecret(clientSecret)
+    onClientSecretReady?.({
+      isSetupIntent: clientSecret.startsWith("seti_"),
+      isTrialStarted: false,
+    })
   }
 
   useEffect(() => {
