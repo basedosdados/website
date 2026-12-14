@@ -759,6 +759,8 @@ function FAQ({ t, faqs }) {
 
   return (
     <VStack
+      id="faq"
+      scrollMarginTop="80px"
       width="100%"
       maxWidth="800px"
       margin="0 auto"
