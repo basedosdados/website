@@ -39,6 +39,8 @@ Com os dados estruturados e o chatbot da BD, ele avalia que a barreira técnica 
 
 Vinícius toca o **Quem Pagou**, canal no YouTube e perfil no Instagram em que transforma análises de dados públicos em vídeos curtos. Ele já tem várias ideias na fila, como explorar dados de educação e saúde e criar ferramentas a partir dos dados de contratações públicas, e faz um convite a quem quiser colaborar, especialmente na parte de comunicação e produção de vídeos.
 
+Você pode acessar o projeto por [aqui](https://viniburilux.github.io/dinheiro-e-territorio/#mapa) ou assistir à conversa completa abaixo.
+
 ## Assista à conversa completa
 
 Na entrevista, Vinícius conta como surgiu a ideia e mostra o mapa e o ranking funcionando.
