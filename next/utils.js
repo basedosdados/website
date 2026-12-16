@@ -8,10 +8,11 @@ export async function clearClientSession() {
   } catch (_) {}
 }
 
-// Returns the brand domain this build is serving. Prefers the build-time
-// NEXT_PUBLIC_DOMAIN (baked per Docker image: basedosdados.org, data-basis.org,
-// basedelosdatos.org) so it is correct on the server and under Docker, where the
-// browser hostname is localhost. Falls back to the hostname for local npm dev.
+// Returns the brand domain being served. NEXT_PUBLIC_DOMAIN is only set by
+// docker-compose.yaml, which builds one image per domain and serves them all on
+// localhost. CI images don't receive it: a single image serves the three domains
+// (basedosdados.org, data-basis.org, basedelosdatos.org), so in staging and
+// production the browser hostname is used, and on the server this returns "".
 export function getDomain() {
   if (process.env.NEXT_PUBLIC_DOMAIN) return process.env.NEXT_PUBLIC_DOMAIN.replace(/^www\./, "");
   if (typeof window !== "undefined") return window.location.hostname.replace(/^www\./, "");
