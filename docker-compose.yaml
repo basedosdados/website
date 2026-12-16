@@ -8,6 +8,9 @@ services:
       dockerfile: Dockerfile
       args:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_SITE_NAME=${NEXT_PUBLIC_SITE_NAME}
+        - NEXT_PUBLIC_BASE_URL_FRONTEND=${NEXT_PUBLIC_BASE_URL_FRONTEND}
+        - NEXT_PUBLIC_KEY_STRIPE=${NEXT_PUBLIC_KEY_STRIPE:-}
         - NEXT_PUBLIC_DOMAIN=basedosdados.org
     env_file:
       - .env
@@ -23,6 +26,9 @@ services:
       dockerfile: Dockerfile
       args:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_SITE_NAME=${NEXT_PUBLIC_SITE_NAME}
+        - NEXT_PUBLIC_BASE_URL_FRONTEND=${NEXT_PUBLIC_BASE_URL_FRONTEND}
+        - NEXT_PUBLIC_KEY_STRIPE=${NEXT_PUBLIC_KEY_STRIPE:-}
         - NEXT_PUBLIC_DOMAIN=data-basis.org
     env_file:
       - .env
@@ -38,6 +44,9 @@ services:
       dockerfile: Dockerfile
       args:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_SITE_NAME=${NEXT_PUBLIC_SITE_NAME}
+        - NEXT_PUBLIC_BASE_URL_FRONTEND=${NEXT_PUBLIC_BASE_URL_FRONTEND}
+        - NEXT_PUBLIC_KEY_STRIPE=${NEXT_PUBLIC_KEY_STRIPE:-}
         - NEXT_PUBLIC_DOMAIN=basedelosdatos.org
     env_file:
       - .env
