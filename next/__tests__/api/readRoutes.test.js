@@ -258,19 +258,64 @@ describe("getDataset", () => {
 })
 
 describe("getListDatasets", () => {
-  it("ignora datasets em revisão ou excluídos", async () => {
-    axios.mockResolvedValue(gqlResponse({
-      allDataset: {
-        edges: [
-          { node: { _id: "a", status: { slug: "published" } } },
-          { node: { _id: "b", status: { slug: "under_review" } } },
-          { node: { _id: "c", status: { slug: "excluded" } } },
-          { node: { _id: "d", status: null } },
-        ],
-      },
-    }))
+  const dataset = (_id, pageViews, slug = "published") => ({ _id, pageViews, status: slug && { slug } })
 
-    expect(await getListDatasets()).toEqual(["a", "d"])
+  const mockDatasets = (nodes) => {
+    axios.mockImplementation(async ({ data }) => {
+      const { first, offset } = data.variables
+      return gqlResponse({
+        allDataset: {
+          totalCount: nodes.length,
+          edges: nodes.slice(offset, offset + first).map((node) => ({ node })),
+        },
+      })
+    })
+  }
+
+  it("ordena do mais para o menos acessado", async () => {
+    mockDatasets([dataset("a", 5), dataset("b", 50), dataset("c", 20)])
+
+    expect(await getListDatasets()).toEqual(["b", "c", "a"])
+    expect(axios.mock.calls[0][0].data.query).toContain("pageViews_Gte: 1")
+  })
+
+  it("ignora datasets em revisão ou excluídos", async () => {
+    mockDatasets([
+      dataset("a", 1),
+      dataset("b", 90, "under_review"),
+      dataset("c", 80, "excluded"),
+      dataset("d", 2, null),
+    ])
+
+    expect(await getListDatasets()).toEqual(["d", "a"])
+  })
+
+  it("devolve só os 100 mais acessados, buscando todas as páginas antes de ordenar", async () => {
+    mockDatasets(Array.from({ length: 250 }, (_, i) => dataset(`d${i}`, i + 1)))
+
+    const result = await getListDatasets()
+
+    expect(result).toHaveLength(100)
+    expect(result[0]).toBe("d249")
+    expect(result[99]).toBe("d150")
+    expect(axios.mock.calls.map(([config]) => config.data.variables)).toEqual([
+      { first: 100, offset: 0 },
+      { first: 100, offset: 100 },
+      { first: 100, offset: 200 },
+    ])
+  })
+
+  it("devolve lista vazia quando nenhum dataset tem acesso registrado", async () => {
+    mockDatasets([])
+
+    expect(await getListDatasets()).toEqual([])
+  })
+
+  it("devolve lista vazia e registra o erro quando o backend responde com errors", async () => {
+    axios.mockResolvedValue(gqlErrors([{ message: "limit" }]))
+
+    expect(await getListDatasets()).toEqual([])
+    expect(console.error).toHaveBeenCalled()
   })
 
   it("devolve lista vazia quando a requisição falha", async () => {
