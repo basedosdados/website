@@ -3,6 +3,8 @@ import { validate as isUuid } from "uuid";
 
 const GRAPHQL_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`;
 
+const PAGE_SIZE = 100;
+
 async function getTableColumns(id) {
   const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/tables/${id}/columns/`;
 
@@ -13,18 +15,15 @@ async function getTableColumns(id) {
   return res?.data;
 }
 
-// The REST endpoint above only exposes the Portuguese `description`/`observations`.
-// Fetch the localized fields from GraphQL so the columns table can render English and
-// Spanish descriptions on data-basis.org / basedelosdatos.org (the frontend reads
-// `description${Locale}` with a fallback to `description`).
-async function getLocalizedColumns(id) {
+async function getLocalizedColumnsPage(id, offset) {
   const res = await axios({
     url: GRAPHQL_URL,
     method: "POST",
     data: {
       query: `
-      query GetLocalizedColumns($id: ID!) {
-        allColumn(table_Id: $id, first: 1000) {
+      query GetLocalizedColumns($id: ID!, $first: Int!, $offset: Int!) {
+        allColumn(table_Id: $id, first: $first, offset: $offset) {
+          totalCount
           edges {
             node {
               _id
@@ -40,10 +39,27 @@ async function getLocalizedColumns(id) {
         }
       }
       `,
-      variables: { id },
+      variables: { id, first: PAGE_SIZE, offset },
     },
   });
-  return res?.data?.data?.allColumn?.edges?.map((edge) => edge.node) || [];
+
+  const connection = res?.data?.data?.allColumn;
+  if (res?.data?.errors || !connection) {
+    throw new Error(res?.data?.errors?.[0]?.message || "Empty allColumn response");
+  }
+  return connection;
+}
+
+async function getLocalizedColumns(id) {
+  const firstPage = await getLocalizedColumnsPage(id, 0);
+
+  const offsets = [];
+  for (let offset = PAGE_SIZE; offset < firstPage.totalCount; offset += PAGE_SIZE) {
+    offsets.push(offset);
+  }
+  const otherPages = await Promise.all(offsets.map((offset) => getLocalizedColumnsPage(id, offset)));
+
+  return [firstPage, ...otherPages].flatMap((page) => page.edges.map((edge) => edge.node));
 }
 
 export default async function handler(req, res) {
@@ -65,8 +81,6 @@ export default async function handler(req, res) {
 
   let resource = columnsResult.value;
 
-  // Enrich with localized descriptions/observations. If the GraphQL call fails, fall
-  // back to the REST payload (Portuguese only) rather than breaking the columns table.
   if (localizedResult.status === "fulfilled" && Array.isArray(resource)) {
     const localizedById = {};
     const localizedByName = {};
